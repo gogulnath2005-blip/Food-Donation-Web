@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home | FoodShare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body>
+<section class="hero"><div class="wrap">
+  <div><h1>Good food shouldn't end up in the bin.</h1>
+  <p>Restaurants list what they couldn't serve today. NGOs claim it, collect it and feed people tonight.</p>
+  <div class="cta" id="cta"></div></div>
+  <div class="hero-art">
+    <div class="stage"><img src="img/boy.png" alt="Volunteer in a yellow hoodie holding a plate of food and a Zero Waste bag"></div>
+    <div class="chip a"><b>40 meals ready</b>Veg biryani, T. Nagar</div>
+    <div class="chip b"><b>Delivered</b>Hope Foundation, Adyar</div>
+  </div>
+</div></section>
+
+<main style="padding-top:0"><div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <section class="sec"><h2>How FoodShare works</h2><p class="lead">From a restaurant kitchen to a plate in under a day.</p>
+  <div class="steps" style="margin:0">
+    <div><span class="n">1</span><h3>Restaurants post</h3><p>Add the dish, quantity and the time it must be collected by.</p></div>
+    <div><span class="n">2</span><h3>NGOs request</h3><p>Browse live listings, request what you can collect, and wait for the restaurant to accept.</p></div>
+    <div><span class="n">3</span><h3>Everyone tracks</h3><p>Follow each donation from posted to delivered, and look back at your full history anytime.</p></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:8px"><h2>Built for both sides of the table</h2><p class="lead">Pick your role when you sign up. Each gets a dashboard made for the job.</p>
+  <div class="two">
+    <div class="who"><h3>For restaurants</h3><ul><li>Post surplus food in under a minute</li><li>Accept or decline NGO requests</li><li>See every donation's status and history</li></ul><a class="btn tur" href="login.html?tab=register&role=RESTAURANT">Start donating</a></div>
+    <div class="who dark"><h3>For NGOs</h3><ul><li>See fresh food available near you</li><li>Request, collect and confirm delivery</li><li>Keep a record of every meal received</li></ul><a class="btn ghost" href="login.html?tab=register&role=NGO">Register your NGO</a></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:8px"><div class="facts">
+    <div><b>1.05 billion</b>tonnes of food wasted worldwide in 2022</div>
+    <div><b>1 in 5</b>food items is wasted at the table, shop or kitchen</div>
+    <div><b>700 million+</b>people still face hunger every year</div>
+    <small>Source: UNEP Food Waste Index Report 2024; FAO hunger estimates. Figures are rounded.</small>
+  </div></section>
+
+  <section class="sec" style="padding-top:8px"><h2>Questions we hear often</h2><p class="lead">&nbsp;</p>
+    <details><summary>Is FoodShare free?</summary><p>Yes. Restaurants and NGOs can register and use every page at no cost.</p></details>
+    <details><summary>What kind of food can I donate?</summary><p>Freshly cooked or sealed food that is safe to eat. Add allergens and packing details so the NGO knows what to expect.</p></details>
+    <details><summary>Who handles pickup?</summary><p>The NGO collects the food from the restaurant's address before the pickup time you set.</p></details>
+    <details><summary>How do I know the food arrived?</summary><p>The NGO marks it picked up and then delivered. Every step appears on the tracking page with a time.</p></details>
+  </section>
+
+  <section class="sec" style="padding-top:8px"><div class="band">
+    <div class="pic"><img src="img/boy.png" alt=""></div>
+    <div class="txt"><h2>Tonight's surplus is someone's dinner.</h2><p>Join the restaurants and NGOs already sharing food on FoodShare.</p><span id="cta2"></span></div>
+  </div></section>
+</div></main>
+<script>
+const u=S.user;
+const btns=u?`<a class="btn tur" href="${dashboardOf(u)}">Open my dashboard</a>`
+ :`<a class="btn tur" href="login.html?tab=register&role=RESTAURANT">Donate food</a> <a class="btn ghost" href="login.html?tab=register&role=NGO">Register your NGO</a>`;
+document.getElementById('cta').innerHTML=btns;document.getElementById('cta2').innerHTML=btns;
+const draw=s=>document.getElementById('stats').innerHTML=[['Donations posted',s.total],['Available now',s.available],['Meals delivered',s.delivered],['Partners',s.restaurants+s.ngos]]
+ .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+draw({total:0,available:0,delivered:0,restaurants:0,ngos:0});
+api('/stats').then(draw).catch(()=>{});
+</script></body></html>

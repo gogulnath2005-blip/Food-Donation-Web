@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track donation | FoodShare</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap"><link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body><main><div class="wrap" style="max-width:760px"><p><a href="history.html">Back to history</a></p><div id="out"></div></div></main>
+<script>
+guard(); const id=new URLSearchParams(location.search).get('id');
+const STEPS=['AVAILABLE','REQUESTED','ACCEPTED','PICKED_UP','DELIVERED'];
+async function load(){const {donation:d,events}=await api('/donations/'+id);const i=STEPS.indexOf(d.status);
+ out.innerHTML=`<h1>${esc(d.title)}</h1><p class="meta"><span>${esc(d.quantity)}</span><span>${esc(d.location)}</span><span>From ${esc(d.restaurant.name)}</span>${d.ngo?`<span>To ${esc(d.ngo.name)}</span>`:''}</p>
+ ${d.status==='CANCELLED'?`<p>${badge('CANCELLED')}</p>`:`<div class="stepper">${STEPS.map((s,k)=>`<div class="${k<=i?'done':''} ${k===i?'now':''}">${LABEL[s]}</div>`).join('')}</div>`}
+ <div class="card"><h3>Activity</h3><ul class="timeline">${events.map(e=>`<li><b>${LABEL[e.status]}</b> <span class="meta">${fmt(e.time)} · ${esc(e.actor)}</span><br>${esc(e.note)}</li>`).join('')}</ul></div>`}
+load().catch(e=>out.innerHTML=`<div class="empty">${esc(e.message)}</div>`);
+</script></body></html>

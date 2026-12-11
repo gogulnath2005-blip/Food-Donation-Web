@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Restaurant | FoodShare</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap"><link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body><main><div class="wrap"><h1>Your donations</h1>
+<div class="panel"><form class="card" id="f"><h3>Post surplus food</h3>
+<label>Dish<input name="title" required placeholder="e.g. Veg biryani"></label>
+<label>Quantity<input name="quantity" required placeholder="e.g. 40 meals"></label>
+<label>Details<textarea name="description" rows="2" placeholder="Packing, allergens, veg/non-veg"></textarea></label>
+<label>Pickup address<input name="location" placeholder="Defaults to your address"></label>
+<label>Pick up before<input name="expiryTime" type="datetime-local" required></label>
+<p><button class="btn tur">Post donation</button></p></form>
+<div><div class="grid" id="list"></div></div></div></div></main>
+<script>
+const me=guard('RESTAURANT');
+async function load(){const ds=await api('/donations/mine');
+ document.getElementById('list').innerHTML=ds.length?ds.map(d=>donationCard(d,
+  (d.status==='REQUESTED'?`<button class="btn sm" onclick="act(${d.id},'ACCEPTED','Request accepted')">Accept</button><button class="btn ghost sm" onclick="act(${d.id},'AVAILABLE','Request declined')">Decline</button>`:'')+
+  (['AVAILABLE','REQUESTED','ACCEPTED'].includes(d.status)?`<button class="btn red sm" onclick="act(${d.id},'CANCELLED','Donation cancelled')">Cancel</button>`:''))).join('')
+  :'<div class="empty">No donations yet. Post your first one using the form.</div>'}
+const act=(id,s,m)=>setStatus(id,s,m,load);
+document.getElementById('f').onsubmit=e=>{e.preventDefault();run(async()=>{await api('/donations',{method:'POST',body:Object.fromEntries(new FormData(e.target))});e.target.reset();await load()},'Donation posted')};
+load().catch(e=>toast(e.message,true));
+</script></body></html>

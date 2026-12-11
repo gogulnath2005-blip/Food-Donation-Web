@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>History | FoodShare</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap"><link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body><main><div class="wrap"><h1>Donation history</h1><p id="sum" class="meta"></p>
+<div class="filters"><input id="q" type="search" placeholder="Search dish or organisation"><select id="s"><option value="">All statuses</option></select></div>
+<div class="scroll"><table><thead><tr><th>Posted</th><th>Dish</th><th>Quantity</th><th>Restaurant</th><th>NGO</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div></main>
+<script>
+guard(); let all=[];
+for(const k in LABEL)s.insertAdjacentHTML('beforeend',`<option value="${k}">${LABEL[k]}</option>`);
+function draw(){const t=q.value.toLowerCase(),st=s.value;
+ const r=all.filter(d=>(!st||d.status===st)&&(d.title+d.restaurant.name+(d.ngo?d.ngo.name:'')).toLowerCase().includes(t));
+ rows.innerHTML=r.length?r.map(d=>`<tr><td>${fmt(d.createdAt)}</td><td>${esc(d.title)}</td><td>${esc(d.quantity)}</td><td>${esc(d.restaurant.name)}</td><td>${d.ngo?esc(d.ngo.name):'-'}</td><td>${badge(d.status)}</td><td><a href="track.html?id=${d.id}">Track</a></td></tr>`).join(''):'<tr><td colspan="7">No donations match.</td></tr>';
+ sum.textContent=`${all.length} donations, ${all.filter(d=>d.status==='DELIVERED').length} delivered`}
+api('/donations/mine').then(d=>{all=d;draw()}).catch(e=>toast(e.message,true));
+q.oninput=s.onchange=draw;
+</script></body></html>

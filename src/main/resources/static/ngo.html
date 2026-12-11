@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NGO | FoodShare</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap"><link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body><main><div class="wrap"><h1>Find food to collect</h1>
+<div class="tabs"><button id="t-a" class="on" onclick="tab('a')">Available food</button><button id="t-m" onclick="tab('m')">My requests</button></div>
+<div class="grid" id="a"></div><div class="grid" id="m" hidden></div></div></main>
+<script>
+const me=guard('NGO');
+function tab(t){for(const x of['a','m']){document.getElementById(x).hidden=x!==t;document.getElementById('t-'+x).className=x===t?'on':''}}
+const E=m=>`<div class="empty">${m}</div>`;
+async function load(){
+ const [av,mine]=await Promise.all([api('/donations/available'),api('/donations/mine')]);
+ a.innerHTML=av.length?av.map(d=>donationCard(d,`<button class="btn tur sm" onclick="req(${d.id})">Request this food</button>`)).join(''):E('Nothing available right now. Check back soon.');
+ m.innerHTML=mine.length?mine.map(d=>donationCard(d,
+  (d.status==='ACCEPTED'?`<button class="btn sm" onclick="act(${d.id},'PICKED_UP','Marked as picked up')">Mark picked up</button>`:'')+
+  (d.status==='PICKED_UP'?`<button class="btn sm" onclick="act(${d.id},'DELIVERED','Marked as delivered')">Mark delivered</button>`:''))).join(''):E('You have not requested any food yet.');}
+const act=(id,s,msg)=>setStatus(id,s,msg,load);
+const req=id=>run(async()=>{await api(`/donations/${id}/request`,{method:'POST'});await load();tab('m')},'Requested. Waiting for the restaurant to accept.');
+load().catch(e=>toast(e.message,true));
+</script></body></html>

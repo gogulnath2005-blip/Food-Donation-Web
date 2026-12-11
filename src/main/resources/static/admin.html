@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin | FoodShare</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap"><link rel="stylesheet" href="css/style.css"><script src="js/app.js"></script></head><body><main><div class="wrap"><h1>Admin monitor</h1><div class="stats" style="margin:0 0 28px" id="stats"></div>
+<div class="tabs"><button id="t-d" class="on" onclick="tab('d')">All donations</button><button id="t-u" onclick="tab('u')">Users</button></div>
+<div id="d" class="scroll"><table><thead><tr><th>Posted</th><th>Dish</th><th>Restaurant</th><th>NGO</th><th>Status</th><th></th></tr></thead><tbody id="dr"></tbody></table></div>
+<div id="u" class="scroll" hidden><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Address</th></tr></thead><tbody id="ur"></tbody></table></div></div></main>
+<script>
+guard('ADMIN');
+function tab(t){for(const x of['d','u']){document.getElementById(x).hidden=x!==t;document.getElementById('t-'+x).className=x===t?'on':''}}
+async function load(){const [s,ds,us]=await Promise.all([api('/stats'),api('/donations/mine'),api('/admin/users')]);
+ stats.innerHTML=[['Total donations',s.total],['Available',s.available],['In progress',s.inTransit],['Delivered',s.delivered]].map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ dr.innerHTML=ds.map(d=>`<tr><td>${fmt(d.createdAt)}</td><td>${esc(d.title)}<br><small>${esc(d.quantity)}</small></td><td>${esc(d.restaurant.name)}</td><td>${d.ngo?esc(d.ngo.name):'-'}</td><td>${badge(d.status)}</td>
+  <td><a href="track.html?id=${d.id}">Track</a> ${['DELIVERED','CANCELLED'].includes(d.status)?'':`<button class="btn ghost sm" onclick="setStatus(${d.id},'CANCELLED','Cancelled',load)">Cancel</button>`} <button class="btn red sm" onclick="del(${d.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No donations yet.</td></tr>';
+ ur.innerHTML=us.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role}</td><td>${esc(u.phone)}</td><td>${esc(u.address)}</td></tr>`).join('')}
+const del=id=>confirm('Delete this donation and its history?')&&run(async()=>{await api('/admin/donations/'+id,{method:'DELETE'});await load()},'Deleted');
+load().catch(e=>toast(e.message,true));
+</script></body></html>

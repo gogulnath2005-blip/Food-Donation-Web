@@ -1,0 +1,8 @@
+com\foodshare\UserRepository.class
+com\foodshare\DonationRepository.class
+com\foodshare\Donation.class
+com\foodshare\FoodShareApplication.class
+com\foodshare\TrackingEvent.class
+com\foodshare\TrackingEventRepository.class
+com\foodshare\ApiController.class
+com\foodshare\User.class
